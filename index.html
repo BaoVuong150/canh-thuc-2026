@@ -10,16 +10,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261111_04">
+  <link rel="stylesheet" href="style.css?v=20261201_11">
 </head>
 
-<body data-theme="dark">
+<body data-theme="light">
   <div class="stars"></div>
 
   <!-- Top Sticky Navigation & Toolbar -->
   <header class="top-toolbar">
-    <a href="#" class="brand-title">
-      <span class="star-icon">⭐</span>
+    <a href="#" class="brand-title" onclick="switchMainTab('script'); return false;">
       <div class="brand-text">
         <span class="brand-main">CANH THỨC GIÁNG SINH 2026</span>
         <small class="brand-sub">GIÁO XỨ TÂN HƯNG &bull; HẠT XÓM MỚI</small>
@@ -28,42 +27,57 @@
 
     <div class="toolbar-tools">
       <!-- Search Input -->
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
+      <div class="search-box" id="scriptSearchBox">
+        <span class="search-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
         <input type="text" id="searchInput" placeholder="Tìm lời thoại, nhân vật..." oninput="handleSearch(this.value)">
       </div>
 
       <div class="toolbar-btn-group">
         <!-- Mobile Quick Nav Toggle -->
         <button class="tool-btn mobile-nav-toggle" id="mobileNavBtn" onclick="toggleMobileSidebar()"
-          title="Mở/Đóng Mục lục &amp; Lọc vai">
-          <span>☰</span> <span class="btn-label">Mục lục</span>
+          title="Mở Mục lục &amp; Bộ lọc">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span class="btn-label">Mục lục</span>
         </button>
 
-        <!-- Font Size Adjusters -->
-        <button class="tool-btn" onclick="changeFontSize(-1)" title="Giảm cỡ chữ">A-</button>
-        <button class="tool-btn" onclick="changeFontSize(1)" title="Tăng cỡ chữ">A+</button>
-
-        <!-- Auto Scroll Toggle -->
-        <button class="tool-btn" id="autoScrollBtn" onclick="toggleAutoScroll()"
-          title="Cuộn trang tự động khi tập kịch">
-          <span>▶</span> <span class="btn-label">Cuộn tự động</span>
+        <!-- Main View Switcher: Costume Checklist Page -->
+        <button class="tool-btn btn-costume-nav" id="costumeTabBtn" onclick="toggleCostumePage()"
+          title="Chuyển giữa Kịch bản và Phục trang">
+          <span class="btn-label" id="costumeTabBtnLabel">Phục trang</span>
         </button>
 
-        <!-- Light / Dark Mode Toggle -->
-        <button class="tool-btn" id="themeBtn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
-          <span id="themeIcon">☀️</span> <span class="btn-label">Chế độ Sáng</span>
-        </button>
+        <!-- Consolidated Utilities Dropdown Button -->
+        <div class="tools-menu-wrap" id="toolsMenuWrap">
+          <button class="tool-btn tools-menu-trigger" id="toolsMenuBtn" onclick="toggleToolsMenu(event)"
+            title="Cỡ chữ, Cuộn tự động, Giao diện, Tải nhạc, In">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            <span class="btn-label">Tiện ích</span>
+          </button>
 
-        <!-- Download Music Button -->
-        <button class="tool-btn" onclick="openDownloadModal()" title="Tải các bài hát MP3">
-          <span>📥</span> <span class="btn-label">Tải nhạc</span>
-        </button>
-
-        <!-- Print Button -->
-        <button class="tool-btn btn-print" onclick="window.print()" title="In kịch bản">
-          <span>🖨️</span> <span class="btn-label">In</span>
-        </button>
+          <div class="tools-dropdown-panel" id="toolsDropdownPanel">
+            <div class="tools-dropdown-row">
+              <span class="tools-dropdown-label">Cỡ chữ</span>
+              <div class="tools-font-pair">
+                <button class="tool-btn" onclick="changeFontSize(-1)" title="Giảm cỡ chữ">A-</button>
+                <button class="tool-btn" onclick="changeFontSize(1)" title="Tăng cỡ chữ">A+</button>
+              </div>
+            </div>
+            <button class="tools-dropdown-item" id="autoScrollBtn" onclick="toggleAutoScroll(); closeToolsMenu();">
+              <span class="btn-label">Cuộn tự động</span>
+            </button>
+            <button class="tools-dropdown-item" id="themeBtn" onclick="toggleTheme(); closeToolsMenu();">
+              <span class="btn-label">Giao diện Tối</span>
+            </button>
+            <button class="tools-dropdown-item" onclick="openDownloadModal(); closeToolsMenu();">
+              <span class="btn-label">Tải nhạc (MP3)</span>
+            </button>
+            <button class="tools-dropdown-item btn-print-item" onclick="closeToolsMenu(); window.print();">
+              <span class="btn-label">In trang</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -73,77 +87,82 @@
 
   <!-- Teleprompter floating control bar (visible when auto-scroll is on) -->
   <div class="teleprompter-bar" id="teleprompterBar">
-    <span style="color: var(--gold-primary); font-weight: bold; font-size: 0.85rem;">⚡ TỰ ĐỘNG CUỘN:</span>
+    <span style="font-weight: 600; font-size: 0.85rem;">TỰ ĐỘNG CUỘN:</span>
     <button class="tool-btn" onclick="changeScrollSpeed(-0.5)" style="padding: 4px 8px;">Chậm</button>
     <span id="speedDisplay" style="font-size: 0.85rem; font-weight: bold;">1.0x</span>
     <button class="tool-btn" onclick="changeScrollSpeed(0.5)" style="padding: 4px 8px;">Nhanh</button>
     <button class="tool-btn active" onclick="toggleAutoScroll()" style="padding: 4px 10px;">Dừng</button>
   </div>
 
-  <div class="app-layout">
+  <div class="app-layout" id="scriptLayoutContainer">
     <!-- Left Navigation & Filters -->
     <aside class="sidebar" id="appSidebar">
       <div class="sidebar-mobile-header">
-        <span>📋 Mục Lục &amp; Bộ Lọc Vai Diễn</span>
+        <span>Mục Lục &amp; Bộ Lọc Vai Diễn</span>
         <button class="sidebar-close-btn" onclick="closeMobileSidebar()" aria-label="Đóng">✕</button>
       </div>
 
       <!-- Table of Contents -->
       <div class="side-card">
-        <div class="side-card-title">
-          <span>📜</span> Danh Sách Cảnh
+        <div class="side-card-title collapsible-header" onclick="toggleSideCard(this)">
+          <span>Danh Sách Cảnh</span>
+          <svg class="collapse-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
-        <ul class="scene-nav-list">
+        <ul class="scene-nav-list side-card-body">
           <li>
             <a href="#canh-1" class="scene-nav-link active" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">1</span>
               <span class="scene-nav-text">Ađam - Evà</span>
-              <span class="scene-music-badge">🎵 Địa Cầu Hoan Ca</span>
+              <span class="scene-music-badge">4 bản nhạc</span>
             </a>
           </li>
           <li>
             <a href="#canh-2" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">2</span>
               <span class="scene-nav-text">Truyền Tin</span>
-              <span class="scene-music-badge">🎵 Truyền Tin</span>
+              <span class="scene-music-badge">Truyền Tin</span>
             </a>
           </li>
           <li>
             <a href="#canh-3" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">3</span>
               <span class="scene-nav-text">Gioan Tẩy Giả</span>
-              <span class="scene-music-badge">🎵 Magnificat</span>
+              <span class="scene-music-badge">3 bản nhạc</span>
             </a>
           </li>
           <li>
             <a href="#canh-4" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">4</span>
               <span class="scene-nav-text">Kiểm Tra Dân Số</span>
+              <span class="scene-music-badge">Nhạc nền</span>
             </a>
           </li>
           <li>
             <a href="#canh-5" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">5</span>
               <span class="scene-nav-text">Đường Tới Bêlem</span>
-              <span class="scene-music-badge">🎵 Emmanuel</span>
+              <span class="scene-music-badge">Emmanuel</span>
             </a>
           </li>
           <li>
             <a href="#canh-6" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">6</span>
               <span class="scene-nav-text">Quán Trọ</span>
+              <span class="scene-music-badge">Nhạc nền</span>
             </a>
           </li>
           <li>
             <a href="#canh-7" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">7</span>
               <span class="scene-nav-text">Mục Đồng</span>
+              <span class="scene-music-badge">Nhạc nền</span>
             </a>
           </li>
           <li>
             <a href="#canh-8" class="scene-nav-link" onclick="closeMobileSidebar()">
               <span class="scene-badge-num">8</span>
               <span class="scene-nav-text">3 Vua</span>
+              <span class="scene-music-badge">Nhạc nền</span>
             </a>
           </li>
           <li>
@@ -157,10 +176,11 @@
 
       <!-- Character Filter -->
       <div class="side-card">
-        <div class="side-card-title">
-          <span>🎭</span> Lọc Theo Vai Diễn
+        <div class="side-card-title collapsible-header" onclick="toggleSideCard(this)">
+          <span>Lọc Theo Vai Diễn</span>
+          <svg class="collapse-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
-        <div class="filter-pills">
+        <div class="filter-pills side-card-body">
           <div class="char-pill active" onclick="filterCharacter('all', this)">Tất cả</div>
           <div class="char-pill" onclick="filterCharacter('dan', this)">Dẫn chuyện</div>
           <div class="char-pill" onclick="filterCharacter('thien-chua', this)">Thiên Chúa</div>
@@ -184,12 +204,11 @@
     <main class="content-area">
       <!-- Hero Header -->
       <header class="script-header-hero">
-        <div class="hero-sparkle">✨ 🌟 ✨</div>
-        <h1 class="hero-title">CANH THỨC GIÁNG SINH 2026</h1>
-        <p class="hero-subtitle">Vở diễn hoạt cảnh phụng vụ Đêm Thánh Giáng Sinh</p>
+        <h1 class="hero-title" data-editable-key="hero-title">CANH THỨC GIÁNG SINH 2026</h1>
+        <p class="hero-subtitle" data-editable-key="hero-subtitle">Vở diễn hoạt cảnh phụng vụ Đêm Thánh Giáng Sinh</p>
         <div class="hero-meta">
-          <span>✍️ <strong>Biên soạn:</strong> Savio. Nguyễn Hoàng Vũ &amp; Dominico. Vương Ngọc Gia Bảo</span>
-          <span>📅 Mùa Giáng Sinh 2026</span>
+          <span data-editable-key="hero-author"><strong>Biên soạn:</strong> Savio. Nguyễn Hoàng Vũ &amp; Dominico. Vương Ngọc Gia Bảo</span>
+          <span data-editable-key="hero-date">Mùa Giáng Sinh 2026</span>
         </div>
       </header>
 
@@ -197,14 +216,89 @@
       <!-- CẢNH 1: AĐAM - EVÀ -->
       <!-- ============================================== -->
       <section id="canh-1" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>🌿</span> CẢNH 1: AĐAM - EVÀ</h2>
-          <span class="scene-subtitle">Sáng tạo vũ trụ, muôn loài &amp; Biến cố Sa ngã</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-1-cover.jpg?v=3" alt="Cảnh 1: Ađam - Evà trong Vườn Địa Đàng">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 1 &bull; Vườn Địa Đàng</span>
+            <h2 class="scene-title">CẢNH 1: AĐAM - EVÀ</h2>
+            <p class="scene-subtitle">Sáng tạo vũ trụ, muôn loài &amp; Biến cố Sa ngã</p>
+            <p class="scene-intro-desc">Khởi đầu công trình tạo dựng trong vườn Địa Đàng, cuộc cám dỗ của Con Rắn và lời hứa Đấng Cứu Độ.</p>
+          </div>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 1 (PHẦN 1): THIÊN CHÚA SÁNG TẠO ===== -->
+        <div class="audio-scene-player script-item" id="sangTaoPlayerCard" data-character="dan thien-chua adam">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 1.1 &bull; THIÊN CHÚA SÁNG TẠO</span>
+            </div>
+            <div class="player-cue-tag">Nhạc nền &amp; Lời dẫn Sáng tạo</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">1. Thiên Chúa Sáng Tạo</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Mở đầu Cảnh 1: Sáng tạo vũ trụ, muôn loài, Ađam đặt tên muôn thú &amp; dựng nên Evà"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/1_Thi%C3%AAn%20Ch%C3%BAa%20s%C3%A1ng%20t%E1%BA%A1o.mp3" download="1_Thien_Chua_sang_tao.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/1_Thiên Chúa sáng tạo.mp3"></audio>
         </div>
 
         <!-- Lời dẫn sáng tạo -->
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Khi vũ trụ còn bao phủ trong tĩnh lặng, Đức Chúa là Thiên Chúa, Đấng tạo hóa muôn loài đã phán: <em>"Hãy có
               ánh sáng"</em>, và từ lời quyền năng ấy, ánh sáng bừng lên khởi đầu cho công trình sáng tạo vĩ đại.</p>
           <p style="margin-top: 8px;">Ngài phân rẽ trời và đất, đại dương và đất liền, những ngọn núi, những dòng sông,
@@ -216,7 +310,7 @@
         </div>
 
         <div class="stage-action">
-          🎭 Cảnh Ađam vui đùa cùng muôn thú.
+          Cảnh Ađam vui đùa cùng muôn thú.
         </div>
 
         <div class="dialogue-row script-item" data-character="adam">
@@ -242,13 +336,13 @@
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Đức Chúa là Thiên Chúa để Ađam đặt tên cho muôn vật muôn loài, nhưng Ađam không tìm được một trợ tá tương
             xứng trong môn loài.</p>
         </div>
 
         <div class="stage-action">
-          🎭 (Ađam và muôn thú ngủ)
+          (Ađam và muôn thú ngủ)
         </div>
 
         <div class="dialogue-row script-item" data-character="thien-chua">
@@ -261,31 +355,29 @@
           </div>
         </div>
 
-        <!-- ===== NHẠC CẢNH 1: ĐỊA CẦU HOAN CA ===== -->
+        <!-- ===== NHẠC CẢNH 1 (PHẦN 2): ĐỊA CẦU HOAN CA ===== -->
         <div class="audio-scene-player script-item" id="diaCauPlayerCard" data-character="adam eva">
           <div class="player-header">
             <div class="player-badge">
-              <span class="music-icon-pulse">🎶</span>
-              <span>NHẠC CẢNH 1 &bull; ĐỊA CẦU HOAN CA</span>
+              <span>NHẠC CẢNH 1.2 &bull; ĐỊA CẦU HOAN CA</span>
             </div>
-            <div class="player-cue-tag">Múa bài Địa cầu hoan ca _ Sơn Túi Đỏ</div>
+            <div class="player-cue-tag">Ađam, Evà &amp; Muôn thú múa (Bản đã cắt)</div>
           </div>
 
           <div class="player-main">
             <div class="disc-art">
               <div class="disc-vinyl" data-role="vinyl">
-                <img src="diacau-cover.jpg" alt="Địa Cầu Hoan Ca Cover" class="disc-cover-img"
-                  onerror="this.style.display='none'">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
               </div>
             </div>
 
             <div class="track-details">
               <div class="track-title-row">
-                <h3 class="track-title">Địa Cầu Hoan Ca (Sơn Túi Đỏ)</h3>
+                <h3 class="track-title">2. Địa Cầu Hoan Ca (Bản cắt múa)</h3>
                 <span class="track-format-badge">MP3 AUDIO</span>
               </div>
               <div class="track-action-desc">
-                <em>"🎶 (Múa bài Địa cầu hoan ca _ Sơn Túi Đỏ)"</em>
+                <em>"(Múa bài Địa cầu hoan ca _ Sơn Túi Đỏ)"</em>
               </div>
 
               <div class="sound-wave" data-role="wave">
@@ -317,11 +409,10 @@
             </div>
 
             <div class="controls-right">
-              <a href="%C4%90%E1%BB%8Ba%20c%E1%BA%A7u%20hoan%20ca%20-%20S%C6%A1n%20t%C3%BAi%20%C4%91%E1%BB%8F.mp3" download="Dia_cau_hoan_ca_Son_tui_do.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Địa Cầu Hoan Ca (MP3)">
-                <span>⬇️</span> Tải MP3
+              <a href="nhac/2_A%C4%91am%20Eva%20m%C3%BAa%20_%20%C4%90%E1%BB%8Ba%20c%E1%BA%A7u%20hoan%20ca%20(%C4%91%C3%A3%20c%E1%BA%AFt).mp3" download="2_Adam_Eva_mua_Dia_cau_hoan_ca.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Địa Cầu Hoan Ca (MP3)">
+                Tải MP3
               </a>
-              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>🔁
-                  Lặp</span></button>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>Lặp</span></button>
               <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span
                   data-role="speedVal">1.0x</span></button>
               <div class="volume-control">
@@ -335,16 +426,15 @@
           </div>
 
           <div class="stage-cue-tip">
-            <span class="cue-icon">💡</span>
             <div class="cue-text">
               <strong>Lưu ý Đạo diễn &amp; Bộ phận Âm thanh:</strong>
               Sau lời tạo dựng Evà, bật nhạc <em>Địa Cầu Hoan Ca</em> để Ađam, Evà và muôn thú múa trong vườn Địa Đàng.
-              Hết bài múa, chuyển sang cảnh Evà nhởn nhơ tiến dần tới cây cấm.
+              Hết bài múa, chuyển sang nhạc nền <em>Cám dỗ</em> khi Evà tiến dần tới cây cấm.
             </div>
           </div>
 
           <button class="lyrics-toggle-btn" data-role="lyricsBtn">
-            <span>📜 Lời Bài Hát &bull; Địa Cầu Hoan Ca (Sơn Túi Đỏ)</span>
+            <span>Lời Bài Hát &bull; Địa Cầu Hoan Ca (Sơn Túi Đỏ)</span>
             <span data-role="lyricsArrow">▼ Mở lời</span>
           </button>
 
@@ -366,15 +456,80 @@
             </div>
           </div>
 
-          <audio data-role="audio" preload="metadata" src="Địa cầu hoan ca - Sơn túi đỏ.mp3">
-            Trình duyệt của bạn không hỗ trợ thẻ audio. Bạn có thể mở trực tiếp file
-            <a href="Địa cầu hoan ca - Sơn túi đỏ.mp3">Địa cầu hoan ca - Sơn túi đỏ.mp3</a>.
-          </audio>
+          <audio data-role="audio" preload="metadata" src="nhac/2_Ađam Eva múa _ Địa cầu hoan ca (đã cắt).mp3"></audio>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 1 (PHẦN 3): CÁM DỖ (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="camDoPlayerCard" data-character="ran eva">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 1.3 &bull; CÁM DỖ (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Con Rắn cám dỗ Evà ăn trái cấm</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">3. Cám Dỗ (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền huyền bí khi Evà tiến tới cây cấm và đối thoại với Con Rắn"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/3_C%C3%A1m%20d%E1%BB%97-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="3_Cam_do_nhac_nen.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/3_Cám dỗ-nhạc-nền.mp3"></audio>
         </div>
 
         <!-- Cám dỗ & Sa ngã -->
         <div class="stage-action">
-          🎭 Eva nhởn nhơ quanh vườn địa đàng, tiến dần tới cây cấm. Bỗng có tiếng ...
+          Eva nhởn nhơ quanh vườn địa đàng, tiến dần tới cây cấm. Bỗng có tiếng ...
         </div>
 
         <div class="dialogue-row script-item" data-character="ran">
@@ -419,8 +574,76 @@
         </div>
 
         <div class="stage-action">
-          🎭 (Eva bối rối nghĩ ngợi rồi quay lại nhón gót hái trái và ăn, rồi đưa cho cả chồng cùng ở đó với mình, ông
+          (Eva bối rối nghĩ ngợi rồi quay lại nhón gót hái trái và ăn, rồi đưa cho cả chồng cùng ở đó với mình, ông
           cũng ăn). Và kìa chuyện gì đã xảy ra. Ađam và Eva xấu hổ chạy vô trong cánh gà mặc trang phục lá cây.
+        </div>
+
+        <!-- ===== NHẠC CẢNH 1 (PHẦN 4): THIÊN CHÚA PHÁN VỚI AĐAM, EVÀ VÀ CON RẮN ===== -->
+        <div class="audio-scene-player script-item" id="chuaPhatPlayerCard" data-character="thien-chua adam eva ran">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 1.4 &bull; THIÊN CHÚA PHÁN &amp; PHẠT (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Thiên Chúa gọi Ađam, Evà &amp; phạt Con Rắn</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">4. Thiên Chúa Phán Với Ađam, Evà &amp; Con Rắn</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền khi Chúa gọi Ađam, xét hỏi Evà và chúc dữ phạt Con Rắn"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/4_Thi%C3%AAn%20Ch%C3%BAa%20ph%C3%A1n%20v%E1%BB%9Bi%20Adam%20Eva%20v%C3%A0%20con%20r%E1%BA%AFn-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="4_Thien_Chua_phan_voi_Adam_Eva_va_con_ran.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/4_Thiên Chúa phán với Adam Eva và con rắn-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="dialogue-row script-item" data-character="thien-chua">
@@ -480,13 +703,20 @@
       <!-- CẢNH 2: TRUYỀN TIN -->
       <!-- ============================================== -->
       <section id="canh-2" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>✨</span> CẢNH 2: TRUYỀN TIN</h2>
-          <span class="scene-subtitle">Kế hoạch Cứu Độ &amp; Sứ thần Gabriel truyền tin cho Đức Maria</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-2-cover.jpg" alt="Cảnh 2: Sứ thần Gabriel truyền tin cho Đức Maria">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 2 &bull; Truyền Tin</span>
+            <h2 class="scene-title">CẢNH 2: TRUYỀN TIN</h2>
+            <p class="scene-subtitle">Kế hoạch Cứu Độ &amp; Sứ thần Gabriel truyền tin cho Đức Maria</p>
+            <p class="scene-intro-desc">Sứ thần Gabriel đến thành Nadarét báo tin vui cho Đức Trinh Nữ Maria và tiếng thưa Xin Vâng mở đầu mầu nhiệm Nhập Thể.</p>
+          </div>
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Tổ tông loài người đã phạm tội và đã bị đuổi khỏi vườn địa đàng, nhưng Thiên Chúa vẫn một lòng yêu thương,
             Ngài đã chuẩn bị một kế hoạch để cứu chuộc loài người.</p>
           <p style="margin-top: 8px;">Kế hoạch ấy đã trải dài…..rất dài, và trong suốt thời gian ấy Thiên Chúa vẫn luôn
@@ -500,14 +730,14 @@
         </div>
 
         <div class="stage-action">
-          🎭 (Thiên thần Gabriel truyền tin cho Đức Maria)
+          (Thiên thần Gabriel truyền tin cho Đức Maria)
         </div>
 
         <!-- ===== NHẠC CẢNH 2: TRUYỀN TIN ===== -->
         <div class="audio-scene-player script-item" id="truyenTinPlayerCard" data-character="maria thien-than">
           <div class="player-header">
             <div class="player-badge">
-              <span class="music-icon-pulse">🎶</span>
+              
               <span>NHẠC CẢNH 2 &bull; TRUYỀN TIN</span>
             </div>
             <div class="player-cue-tag">Sứ Thần Gabriel &amp; Đức Maria</div>
@@ -516,8 +746,7 @@
           <div class="player-main">
             <div class="disc-art">
               <div class="disc-vinyl" data-role="vinyl">
-                <img src="magnificat-cover.jpg" alt="Truyền Tin Cover" class="disc-cover-img"
-                  onerror="this.style.display='none'">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
               </div>
             </div>
 
@@ -527,7 +756,7 @@
                 <span class="track-format-badge">MP3 AUDIO</span>
               </div>
               <div class="track-action-desc">
-                <em>"🎶 Sứ thần Gabriel truyền tin cho Đức Maria &amp; Tiếng thưa Xin Vâng"</em>
+                <em>"Sứ thần Gabriel truyền tin cho Đức Maria &amp; Tiếng thưa Xin Vâng"</em>
               </div>
 
               <div class="sound-wave" data-role="wave">
@@ -559,11 +788,10 @@
             </div>
 
             <div class="controls-right">
-              <a href="Truy%E1%BB%81n_Tin.mp3" download="Truyen_Tin.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Truyền Tin (MP3)">
-                <span>⬇️</span> Tải MP3
+              <a href="nhac/5_Truy%E1%BB%81n%20Tin.mp3" download="5_Truyen_Tin.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Truyền Tin (MP3)">
+                Tải MP3
               </a>
-              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>🔁
-                  Lặp</span></button>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>Lặp</span></button>
               <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span
                   data-role="speedVal">1.0x</span></button>
               <div class="volume-control">
@@ -577,18 +805,17 @@
           </div>
 
           <div class="stage-cue-tip">
-            <span class="cue-icon">💡</span>
             <div class="cue-text">
               <strong>Lưu ý Đạo diễn &amp; Bộ phận Âm thanh:</strong>
               Sau lời dẫn kết thúc (<em>"hết lòng cầu khẩn nài xin Thiên Chúa ban Đấng Cứu Tinh cho dân Người"</em>),
-              bật nhạc <em>Truyền Tin</em>. Sứ Thần Gabriel và Đức Maria diễn đối thoại theo lời ca và cử chỉ thánh
+              bật nhạc <em>5. Truyền Tin</em>. Sứ Thần Gabriel và Đức Maria diễn đối thoại theo lời ca và cử chỉ thánh
               thiện.
               Hết bài hát, chuyển sang Cảnh 3: Gioan Tẩy Giả.
             </div>
           </div>
 
           <button class="lyrics-toggle-btn" data-role="lyricsBtn">
-            <span>📜 Lời Bài Hát &bull; Truyền Tin</span>
+            <span>Lời Bài Hát &bull; Truyền Tin</span>
             <span data-role="lyricsArrow">▼ Mở lời</span>
           </button>
 
@@ -629,10 +856,7 @@
             </div>
           </div>
 
-          <audio data-role="audio" preload="metadata" src="Truyền_Tin.mp3">
-            Trình duyệt của bạn không hỗ trợ thẻ audio. Bạn có thể mở trực tiếp file
-            <a href="Truyền_Tin.mp3">Truyền_Tin.mp3</a>.
-          </audio>
+          <audio data-role="audio" preload="metadata" src="nhac/5_Truyền Tin.mp3"></audio>
         </div>
       </section>
 
@@ -640,13 +864,88 @@
       <!-- CẢNH 3: GIOAN TẨY GIẢ -->
       <!-- ============================================== -->
       <section id="canh-3" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>🕊️</span> CẢNH 3: GIOAN TẨY GIẢ</h2>
-          <span class="scene-subtitle">Đức Maria thăm viếng bà Elisabét &amp; Biến cố sinh Gioan Tiền Hô</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-3-cover.jpg" alt="Cảnh 3: Đức Maria thăm viếng bà Elisabét và ông Da-ca-ri-a">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 3 &bull; Thăm Viếng &amp; Gioan Tiền Hô</span>
+            <h2 class="scene-title">CẢNH 3: GIOAN TẨY GIẢ</h2>
+            <p class="scene-subtitle">Đức Maria thăm viếng bà Elisabét &amp; Biến cố sinh Gioan Tiền Hô</p>
+            <p class="scene-intro-desc">Đức Maria vội vã lên đường thăm viếng chị họ Elisabét, cất lên bài ca Magnificat và biến cố ông Da-ca-ri-a đặt tên con là Gioan.</p>
+          </div>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 3 (PHẦN 1): MARIA ĐI THĂM BÀ ELISABÉT (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="thamViengPlayerCard" data-character="dan maria elizabeth">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 3.1 &bull; MARIA ĐI THĂM BÀ ELISABÉT (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Đức Maria lên đường thăm viếng bà Elisabét</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">6. Maria Đi Thăm Bà Elisabét (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền mở đầu Cảnh 3: Lời dẫn &amp; cuộc gặp gỡ giữa Đức Maria, bà Elisabét và ông Da-ca-ri-a"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/6_Maria%20%C4%91i%20th%C4%83m%20b%C3%A0%20Elisabet-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="6_Maria_di_tham_ba_Elisabet.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/6_Maria đi thăm bà Elisabet-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Và từ nơi hoang địa cằn cỗi, có tiếng hô lớn: <em>"Hãy dọn đường cho Chúa, hãy sửa đường Chúa cho ngay
               thẳng, và muôn dân sẽ nhìn thấy ơn cứu độ của Thiên Chúa chúng ta."</em></p>
           <p style="margin-top: 8px;">Và Maria vội vã lên đường đến nơi hoang địa cằn cỗi ấy, đến một thành ở miền núi
@@ -740,8 +1039,7 @@
         <div class="audio-scene-player script-item" id="magnificatPlayerCard" data-character="maria elizabeth muc-dong">
           <div class="player-header">
             <div class="player-badge">
-              <span class="music-icon-pulse">🎶</span>
-              <span>NHẠC CẢNH 3 &bull; MAGNIFICAT</span>
+              <span>NHẠC CẢNH 3.2 &bull; MAGNIFICAT</span>
             </div>
             <div class="player-cue-tag">Maria, Elisabet &amp; các mục đồng múa</div>
           </div>
@@ -749,18 +1047,17 @@
           <div class="player-main">
             <div class="disc-art">
               <div class="disc-vinyl" data-role="vinyl">
-                <img src="magnificat-cover.jpg" alt="Magnificat Cover" class="disc-cover-img"
-                  onerror="this.style.display='none'">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
               </div>
             </div>
 
             <div class="track-details">
               <div class="track-title-row">
-                <h3 class="track-title">Magnificat</h3>
+                <h3 class="track-title">7. Magnificat</h3>
                 <span class="track-format-badge">MP3 AUDIO</span>
               </div>
               <div class="track-action-desc">
-                <em>"🎶 Maria và Elisabet và các mục đồng múa bài Magnificat"</em>
+                <em>"Maria và Elisabet và các mục đồng múa bài Magnificat"</em>
               </div>
 
               <div class="sound-wave" data-role="wave">
@@ -792,11 +1089,10 @@
             </div>
 
             <div class="controls-right">
-              <a href="Magnificat3.mp3" download="Magnificat.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Magnificat (MP3)">
-                <span>⬇️</span> Tải MP3
+              <a href="nhac/Magnificat.mp3" download="7_Magnificat.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Magnificat (MP3)">
+                Tải MP3
               </a>
-              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>🔁
-                  Lặp</span></button>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại để tập dượt"><span>Lặp</span></button>
               <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span
                   data-role="speedVal">1.0x</span></button>
               <div class="volume-control">
@@ -810,16 +1106,15 @@
           </div>
 
           <div class="stage-cue-tip">
-            <span class="cue-icon">💡</span>
             <div class="cue-text">
               <strong>Lưu ý Đạo diễn &amp; Bộ phận Âm thanh:</strong>
               Sau câu <em>"và em đã thưa: xin vâng."</em>, bật nhạc Magnificat để Maria, Elisabet và các mục đồng múa.
-              Hết bài hát, chuyển sang lời dẫn ngày vui của gia đình ông Da-ca-ri-a.
+              Hết bài hát, chuyển sang nhạc nền <em>8. Đặt tên Gioan Tẩy Giả</em>.
             </div>
           </div>
 
           <button class="lyrics-toggle-btn" data-role="lyricsBtn">
-            <span>📜 Lời Bài Hát &bull; Magnificat</span>
+            <span>Lời Bài Hát &bull; Magnificat</span>
             <span data-role="lyricsArrow">▼ Mở lời</span>
           </button>
 
@@ -859,15 +1154,80 @@
             </div>
           </div>
 
-          <audio data-role="audio" preload="metadata" src="Magnificat3.mp3">
-            Trình duyệt của bạn không hỗ trợ thẻ audio. Bạn có thể mở trực tiếp file
-            <a href="Magnificat3.mp3">Magnificat3.mp3</a>.
-          </audio>
+          <audio data-role="audio" preload="metadata" src="nhac/Magnificat.mp3"></audio>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 3 (PHẦN 3): ĐẶT TÊN GIOAN TẨY GIẢ (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="datTenGioanPlayerCard" data-character="elizabeth ho-hang">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 3.3 &bull; ĐẶT TÊN GIOAN TẨY GIẢ (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Biến cố sinh &amp; Đặt tên Gioan Tẩy Giả</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">8. Đặt Tên Gioan Tẩy Giả (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền ngày vui gia đình ông Da-ca-ri-a, viết bảng đặt tên Gioan &amp; lời ngôn sứ"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/8_%C4%90%E1%BA%B7t%20t%C3%AAn%20Gioan%20T%E1%BA%A9y%20Gi%E1%BA%A3-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="8_Dat_ten_Gioan_Tay_Gia.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/8_Đặt tên Gioan Tẩy Giả-nhạc-nền.mp3"></audio>
         </div>
 
         <!-- Biến cố sinh & đặt tên Gioan -->
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Và rồi / thời gian thấm thoát đã qua, đã đến ngày vui của gia đình ông Da-ca-ri-a, rất đông người trong họ
             hàng nhà ông đến chúc mừng.</p>
         </div>
@@ -972,7 +1332,7 @@
         </div>
 
         <div class="stage-action">
-          🎭 Sau khi nhận được tấm bảng, ông Da-ca-ri-a liền viết: <strong>tên cháu là Gio-an</strong>. (Ngay lúc ấy ông
+          Sau khi nhận được tấm bảng, ông Da-ca-ri-a liền viết: <strong>tên cháu là Gio-an</strong>. (Ngay lúc ấy ông
           nói được trở lại)
         </div>
 
@@ -985,7 +1345,7 @@
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Khi ấy ông Da-ca-ri-a được đầy Thánh Thần liền bế em bé trên tay và nói tiên tri về con trẻ:</p>
         </div>
 
@@ -1030,8 +1390,76 @@
       <!-- ============================================== -->
       <section id="canh-4" class="scene-section">
         <div class="scene-header">
-          <h2 class="scene-title"><span>📜</span> CẢNH 4: THÔNG BÁO KIỂM TRA DÂN SỐ</h2>
+          <h2 class="scene-title">CẢNH 4: THÔNG BÁO KIỂM TRA DÂN SỐ</h2>
           <span class="scene-subtitle">Chiếu chỉ của Hoàng đế Cê-da-au-gut-tô</span>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 4: LÍNH THÔNG BÁO KIỂM TRA DÂN SỐ (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="linhThongBaoPlayerCard" data-character="linh">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 4 &bull; LÍNH THÔNG BÁO KIỂM TRA DÂN SỐ (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Lính 1 &amp; Lính 2 đọc chiếu chỉ</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">9. Lính Thông Báo Kiểm Tra Dân Số (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền Cảnh 4 khi hai lính La Mã ra gõ chiêng và đọc lệnh Hoàng đế Cê-da-au-gut-tô"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/9_L%C3%ADnh%20th%C3%B4ng%20b%C3%A1o%20Ki%E1%BB%83m%20tra%20d%C3%A2n%20s%E1%BB%91-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="9_Linh_thong_bao_Kiem_tra_dan_so.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/9_Lính thông báo Kiểm tra dân số-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="dialogue-row script-item" data-character="linh">
@@ -1106,9 +1534,16 @@
       <!-- CẢNH 5: TRÊN ĐƯỜNG TỚI BÊLEM -->
       <!-- ============================================== -->
       <section id="canh-5" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>🌟</span> CẢNH 5: TRÊN ĐƯỜNG TỚI BÊLEM</h2>
-          <span class="scene-subtitle">Cuộc hành trình vâng phục và tin tưởng</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-5-cover.jpg" alt="Cảnh 5: Thánh Giuse và Đức Maria trên đường tới Bêlem">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 5 &bull; Hành Trình Bêlem</span>
+            <h2 class="scene-title">CẢNH 5: TRÊN ĐƯỜNG TỚI BÊLEM</h2>
+            <p class="scene-subtitle">Cuộc hành trình vâng phục và tin tưởng</p>
+            <p class="scene-intro-desc">Tuân theo chiếu chỉ kiểm tra dân số, Thánh Giuse đưa Đức Maria đang mang thai vượt đường dài lên đường về thành Bêlem cùng khúc ca Emmanuel.</p>
+          </div>
         </div>
 
         <div class="dialogue-row script-item" data-character="giuse">
@@ -1138,7 +1573,6 @@
         <div class="audio-scene-player script-item" id="emmanuelPlayerCard" data-character="giuse maria">
           <div class="player-header">
             <div class="player-badge">
-              <span class="music-icon-pulse">🎶</span>
               <span>NHẠC CẢNH 5 &bull; HÀNH TRÌNH BÊLEM</span>
             </div>
             <div class="player-cue-tag">Lồng tiếng &amp; Nhạc nền MP3</div>
@@ -1147,18 +1581,17 @@
           <div class="player-main">
             <div class="disc-art">
               <div class="disc-vinyl" id="vinylDisc">
-                <img src="emmanuel-cover.jpg" alt="Emmanuel Cover" class="disc-cover-img"
-                  onerror="this.style.display='none'">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
               </div>
             </div>
 
             <div class="track-details">
               <div class="track-title-row">
-                <h3 class="track-title">Emmanuel</h3>
+                <h3 class="track-title">10. Emmanuel</h3>
                 <span class="track-format-badge">MP3 AUDIO</span>
               </div>
               <div class="track-action-desc">
-                <em>"🎶 Giuse và Maria hát……"</em>
+                <em>"Giuse và Maria hát……"</em>
               </div>
 
               <!-- Animated Soundwave visualizer -->
@@ -1216,12 +1649,12 @@
 
             <div class="controls-right">
               <!-- Download MP3 -->
-              <a href="Emmanuel.mp3" download="Emmanuel.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Emmanuel (MP3)">
-                <span>⬇️</span> Tải MP3
+              <a href="nhac/Emmanuel.mp3" download="10_Emmanuel.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)" title="Tải bài Emmanuel (MP3)">
+                Tải MP3
               </a>
               <!-- Loop toggle -->
               <button class="player-btn" id="loopBtn" onclick="toggleLoopAudio()" title="Bật/Tắt lặp lại để tập dượt">
-                <span>🔁 Lặp</span>
+                <span>Lặp</span>
               </button>
               <!-- Playback Speed -->
               <button class="player-btn" id="speedBtn" onclick="cycleSpeedAudio()" title="Đổi tốc độ phát">
@@ -1240,7 +1673,6 @@
 
           <!-- Stage Director Advice Box -->
           <div class="stage-cue-tip">
-            <span class="cue-icon">💡</span>
             <div class="cue-text">
               <strong>Lưu ý Đạo diễn &amp; Bộ phận Âm thanh:</strong>
               Giuse và Maria vừa đi vừa hát theo điệu nhạc thong thả. Khi Maria bắt đầu câu thoại tiếp theo <em>"Đường
@@ -1251,7 +1683,7 @@
 
           <!-- Collapsible Lyrics Accordion -->
           <button class="lyrics-toggle-btn" id="lyricsToggleBtn" onclick="toggleLyricsDrawer()">
-            <span>📜 Lời Bài Hát &bull; Song Ca Giuse &amp; Maria</span>
+            <span>Lời Bài Hát &bull; Song Ca Giuse &amp; Maria</span>
             <span id="lyricsArrowIcon">▼ Mở lời</span>
           </button>
 
@@ -1284,10 +1716,7 @@
           </div>
 
           <!-- HTML5 Audio Element -->
-          <audio id="emmanuelAudio" preload="metadata" src="Emmanuel.mp3">
-            Trình duyệt của bạn không hỗ trợ thẻ audio. Bạn có thể mở trực tiếp file <a
-              href="Emmanuel.mp3">Emmanuel.mp3</a>.
-          </audio>
+          <audio id="emmanuelAudio" preload="metadata" src="nhac/Emmanuel.mp3"></audio>
         </div>
 
         <div class="dialogue-row script-item" data-character="maria">
@@ -1325,13 +1754,88 @@
       <!-- CẢNH 6: QUÁN TRỌ -->
       <!-- ============================================== -->
       <section id="canh-6" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>🚪</span> CẢNH 6: QUÁN TRỌ</h2>
-          <span class="scene-subtitle">Sự khước từ của trần gian &amp; Lòng phó thác</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-6-cover.jpg" alt="Cảnh 6: Quán Trọ - Thánh Giuse và Đức Maria xin trọ tại Bêlem">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 6 &bull; Quán Trọ Bêlem</span>
+            <h2 class="scene-title">CẢNH 6: QUÁN TRỌ</h2>
+            <p class="scene-subtitle">Sự khước từ của trần gian &amp; Lòng phó thác</p>
+            <p class="scene-intro-desc">Thánh Giuse và Đức Maria gõ cửa xin trọ giữa đêm đông Bêlem nhưng bị chủ quán khước từ, chỉ còn lòng tin tưởng phó thác nơi Thiên Chúa.</p>
+          </div>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 6: QUÁN TRỌ (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="quanTroPlayerCard" data-character="chu-quan giuse maria">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 6 &bull; QUÁN TRỌ (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Vợ chồng chủ quán &amp; Giuse, Maria xin trọ</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">11. Quán Trọ (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền Cảnh 6: Vợ chồng chủ quán đếm vàng và từ chối cho Giuse, Maria trọ qua đêm"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/11_Qu%C3%A1n%20Tr%E1%BB%8D-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="11_Quan_Tro_nhac_nen.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/11_Quán Trọ-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Đức Kitô đã đến nhà Ngài nhưng các gia nhân Ngài không tiếp nhận Ngài. Việc thế gian không chấp nhận Ngài
             đã được thể hiện ngay từ khi Đấng Cứu Thế sắp Giáng sinh. Vì cha mẹ Ngài hiện thân là người nghèo khó.</p>
         </div>
@@ -1660,13 +2164,88 @@
       <!-- CẢNH 7: MỤC ĐỒNG -->
       <!-- ============================================== -->
       <section id="canh-7" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>🐑</span> CẢNH 7: MỤC ĐỒNG</h2>
-          <span class="scene-subtitle">Cầu nguyện trong đêm đông &amp; Sứ điệp Tin Mừng tại Bêlem</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-7-cover.jpg" alt="Cảnh 7: Mục Đồng - Thiên thần báo tin vui cho các mục đồng ngoài đồng cỏ">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 7 &bull; Đồng Cỏ Bêlem</span>
+            <h2 class="scene-title">CẢNH 7: MỤC ĐỒNG</h2>
+            <p class="scene-subtitle">Cầu nguyện trong đêm đông &amp; Sứ điệp Tin Mừng tại Bêlem</p>
+            <p class="scene-intro-desc">Các mục đồng đơn sơ nghỉ ngơi, cầu nguyện bên đàn chiên và được Thiên Thần hiện ra loan báo Tin Mừng Đấng Cứu Thế giáng sinh.</p>
+          </div>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 7: MỤC ĐỒNG (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="mucDongPlayerCard" data-character="muc-dong thien-than">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 7 &bull; MỤC ĐỒNG (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Mục đồng chăn chiên, cầu nguyện &amp; Thiên thần báo tin</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">12. Mục Đồng (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền Cảnh 7: Các mục đồng lùa chiên, nhóm lửa nghỉ ngơi, cầu nguyện &amp; đón Sứ thần"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/12_M%E1%BB%A5c%20%C4%91%E1%BB%93ng-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="12_Muc_dong_nhac_nen.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/12_Mục đồng-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="stage-action">
-          🎭 Diễn cảnh lùa chiên vào một chỗ, nhóm lửa và ngồi xuống nghỉ ngơi.
+          Diễn cảnh lùa chiên vào một chỗ, nhóm lửa và ngồi xuống nghỉ ngơi.
         </div>
 
         <div class="dialogue-row script-item" data-character="muc-dong">
@@ -1691,7 +2270,7 @@
         </div>
 
         <div class="stage-action">
-          🎭 (Sau khi ăn uống một chút)
+          (Sau khi ăn uống một chút)
         </div>
 
         <div class="dialogue-row script-item" data-character="muc-dong">
@@ -1703,7 +2282,7 @@
 
         <!-- Mục đồng cầu nguyện: múa bài Trời cao – Ns Duy Tân -->
         <div class="song-box script-item" data-character="muc-dong">
-          <div class="song-badge">🎶 Mục đồng cầu nguyện (Múa bài: Trời cao – Ns Duy Tân)</div>
+          <div class="song-badge">Mục đồng cầu nguyện (Múa bài: Trời cao – Ns Duy Tân)</div>
           <div class="song-lyrics">
             <div class="song-chorus" style="margin-top: 0; margin-bottom: 10px;">
               <strong>[ĐK:]</strong><br>
@@ -1716,7 +2295,7 @@
         </div>
 
         <div class="stage-action">
-          🎭 (Các mục đồng cầu nguyện xong thì nằm ngủ)
+          (Các mục đồng cầu nguyện xong thì nằm ngủ)
         </div>
 
         <div class="dialogue-row script-item" data-character="thien-than">
@@ -1731,7 +2310,7 @@
 
         <!-- Lời ca Thiên Thần báo tin -->
         <div class="song-box script-item" data-character="thien-than">
-          <div class="song-badge">🎶 Thiên Thần hát báo tin cho mục đồng (Hát: Cùng đi Belem – Hoài Đức &amp; Vĩnh
+          <div class="song-badge">Thiên Thần hát báo tin cho mục đồng (Hát: Cùng đi Belem – Hoài Đức &amp; Vĩnh
             Phước)</div>
           <div class="song-lyrics">
             <p>Kìa trông huy hoàng vì sao! Chiếu soi gần xa khắp miền.<br>
@@ -1751,7 +2330,7 @@
         </div>
 
         <div class="song-box script-item" data-character="thien-than muc-dong">
-          <div class="song-badge">✨ Điệp Khúc Thiên Thần Hòa Vang</div>
+          <div class="song-badge">Điệp Khúc Thiên Thần Hòa Vang</div>
           <div class="song-lyrics">
             <div class="song-chorus">
               <strong>[ĐK.]</strong><br>
@@ -1768,13 +2347,88 @@
       <!-- CẢNH 8: 3 VUA -->
       <!-- ============================================== -->
       <section id="canh-8" class="scene-section">
-        <div class="scene-header">
-          <h2 class="scene-title"><span>👑</span> CẢNH 8: 3 VUA</h2>
-          <span class="scene-subtitle">Theo ánh sao lạ tìm Vua Bình An</span>
+        <div class="scene-intro-banner">
+          <div class="scene-intro-thumb">
+            <img src="canh-8-cover.jpg" alt="Cảnh 8: Ba Vua theo ánh sao lạ tìm về Bêlem">
+          </div>
+          <div class="scene-intro-info">
+            <span class="scene-intro-tag">Cảnh 8 &bull; Hành Trình Phương Đông</span>
+            <h2 class="scene-title">CẢNH 8: 3 VUA</h2>
+            <p class="scene-subtitle">Theo ánh sao lạ tìm Vua Bình An</p>
+            <p class="scene-intro-desc">Ba nhà chiêm tinh từ phương Đông lên đường mang theo lễ vật, hội ngộ và cùng lần theo ánh sao lạ tiến về hang đá Bêlem.</p>
+          </div>
+        </div>
+
+        <!-- ===== NHẠC CẢNH 8: 3 VUA (NHẠC NỀN) ===== -->
+        <div class="audio-scene-player script-item" id="baVuaPlayerCard" data-character="dan ba-vua">
+          <div class="player-header">
+            <div class="player-badge">
+              <span>NHẠC CẢNH 8 &bull; BA VUA (NHẠC NỀN)</span>
+            </div>
+            <div class="player-cue-tag">Ba Vua theo ánh sao lạ tìm về Bêlem</div>
+          </div>
+
+          <div class="player-main">
+            <div class="disc-art">
+              <div class="disc-vinyl" data-role="vinyl">
+                <img src="bg-giang-sinh.jpg" alt="Canh Thức Giáng Sinh 2026" class="disc-cover-img">
+              </div>
+            </div>
+            <div class="track-details">
+              <div class="track-title-row">
+                <h3 class="track-title">13. Ba Vua (Nhạc nền)</h3>
+                <span class="track-format-badge">MP3 AUDIO</span>
+              </div>
+              <div class="track-action-desc">
+                <em>"Nhạc nền Cảnh 8: Ba Vua từ phương Đông theo ánh sao lạ hội ngộ trên đường về Bêlem"</em>
+              </div>
+              <div class="sound-wave" data-role="wave">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-timeline">
+            <span class="time-display" data-role="current">00:00</span>
+            <div class="progress-container" data-role="progress" title="Nhấp để tua đến đoạn cần nghe">
+              <div class="progress-bar-fill" data-role="fill"></div>
+              <div class="progress-thumb" data-role="thumb"></div>
+            </div>
+            <span class="time-display" data-role="total">--:--</span>
+          </div>
+
+          <div class="player-controls">
+            <div class="controls-left">
+              <button class="player-btn" data-role="back" title="Tua lùi 5 giây"><span>↺ 5s</span></button>
+              <button class="player-btn-play" data-role="play" title="Phát / Tạm dừng">
+                <span data-role="playIcon">▶</span>
+              </button>
+              <button class="player-btn" data-role="forward" title="Tua tới 5 giây"><span>5s ↻</span></button>
+              <button class="player-btn" data-role="stop" title="Dừng và về đầu bài"><span>⏹ Dừng</span></button>
+            </div>
+            <div class="controls-right">
+              <a href="nhac/13_Ba%20vua-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="13_Ba_vua_nhac_nen.mp3" class="player-btn download-btn" onclick="return handleDownloadClick(event, this)">
+                Tải MP3
+              </a>
+              <button class="player-btn" data-role="loop" title="Bật/Tắt lặp lại"><span>Lặp</span></button>
+              <button class="player-btn" data-role="speed" title="Đổi tốc độ phát"><span data-role="speedVal">1.0x</span></button>
+              <div class="volume-control">
+                <button class="player-btn-icon" data-role="mute" title="Bật / Tắt tiếng">
+                  <span data-role="volIcon">🔊</span>
+                </button>
+                <input type="range" min="0" max="1" step="0.05" value="0.9" class="volume-slider" data-role="volume" title="Âm lượng">
+              </div>
+            </div>
+          </div>
+
+          <audio data-role="audio" preload="metadata" src="nhac/13_Ba vua-nhạc-nền.mp3"></audio>
         </div>
 
         <div class="narrator-block script-item" data-character="dan">
-          <div class="narrator-tag">🎙️ Dẫn</div>
+          <div class="narrator-tag">Dẫn chuyện</div>
           <p>Vinh quang của Đấng giáng thế không chỉ được loan báo và đón nhận tại đất nước Israel nhỏ bé. Ánh sáng vinh
             quang của Người còn được chiếu toả đi khắp nơi. Ở tận Phương đông xa xôi, ánh sao lạ đã thu hút sự chú ý của
             Ba nhà chiêm tinh học hay còn gọi là Ba Vua. Ánh sao này đã rọi ngay vào tim của họ, họ nơi đang thổn thức,
@@ -1822,7 +2476,7 @@
         </div>
 
         <div class="stage-action">
-          🎭 (Đang nói thì Vua 3 tiến vào).
+          (Đang nói thì Vua 3 tiến vào).
         </div>
 
         <div class="dialogue-row script-item" data-character="ba-vua">
@@ -1850,7 +2504,7 @@
 
         <div class="stage-action"
           style="font-size: 1.02em; background: rgba(245, 197, 24, 0.12); border-left: 4px solid var(--gold-primary); color: var(--gold-light);">
-          🎭 <strong>Rước Chúa Hài Đồng lên hang đá.</strong> <em>(Nhạc: Joy to the world – Tiếng muôn thiên thần – Gia
+          <strong>Rước Chúa Hài Đồng lên hang đá.</strong> <em>(Nhạc: Joy to the world – Tiếng muôn thiên thần – Gia
             Ân)</em>
         </div>
       </section>
@@ -1860,106 +2514,377 @@
       <!-- ============================================== -->
       <section id="canh-9" class="scene-section">
         <div class="scene-header">
-          <h2 class="scene-title"><span>🌟</span> CẢNH KẾT: ĐÓN CHÚA HÀI ĐỒNG</h2>
+          <h2 class="scene-title">CẢNH KẾT: ĐÓN CHÚA HÀI ĐỒNG</h2>
           <span class="scene-subtitle">Dâng Ba Của Lễ &amp; Tạ Ơn Canh Thức</span>
         </div>
 
         <div class="narrator-block script-item" data-character="dan" style="border-left-color: var(--gold-primary);">
-          <div class="narrator-tag" style="color: var(--gold-primary);">🎙️ Dẫn</div>
+          <div class="narrator-tag" style="color: var(--gold-primary);">Dẫn chuyện</div>
           <p>Các Vua từ vùng đất Đông phương, trải qua bao dặm đường tiến về đây thờ lạy Chúa Hài Nhi nằm trong hang
             lừa. Chúa đã giáng sinh! Ôi! Tình yêu thiết tha, ôi ánh sáng huy hoàng của Thiên Chúa đã chiếu vào chúng ta.
           </p>
 
           <div style="margin: 14px 0; padding-left: 12px; border-left: 3px solid var(--gold-primary);">
-            <p>🎁 <strong>Này vàng ròng làm của lễ</strong> <em>(đưa ra, dâng lên)</em> – xin thành kính dâng lên!</p>
-            <p style="margin-top: 6px;">🌿 <strong>Này mộc dược thật dịu êm</strong> <em>(đưa ra, dâng lên)</em>, xin
+            <p><strong>Này vàng ròng làm của lễ</strong> <em>(đưa ra, dâng lên)</em> – xin thành kính dâng lên!</p>
+            <p style="margin-top: 6px;"><strong>Này mộc dược thật dịu êm</strong> <em>(đưa ra, dâng lên)</em>, xin
               thành kính dâng lên!</p>
-            <p style="margin-top: 6px;">🕯️ <strong>Cùng nhũ hương thơm ngát</strong> <em>(đưa ra, dâng lên)</em> – Tin
+            <p style="margin-top: 6px;"><strong>Cùng nhũ hương thơm ngát</strong> <em>(đưa ra, dâng lên)</em> – Tin
               yêu và phó thác dâng cả tấm lòng thành, xin thành kính dâng lên!</p>
           </div>
 
           <p><strong>Xin Chúa Giêsu Hài Đồng ban ơn lành và luôn luôn phù trợ chúng con.</strong></p>
         </div>
       </section>
+
+      <!-- HÌNH KẾT THÚC TOÀN SECTION CUỐI TRANG -->
+      <section class="scene-section scene-finale-poster">
+        <img src="canh-9-cover.jpg" alt="Cảnh Kết: Đón Chúa Hài Đồng Giáng Sinh - Canh Thức Giáng Sinh 2026">
+        <div class="scene-finale-caption">
+          Kết Thúc Canh Thức Giáng Sinh 2026 &bull; Giáo Xứ Tân Hưng
+        </div>
+      </section>
     </main>
   </div>
+
+  <!-- ========================================================= -->
+  <!-- TRANG KIỂM TRA PHỤC TRANG & ĐẠO CỤ (MỤC LỤC + PAGINATION) -->
+  <!-- ========================================================= -->
+  <section id="costumePageContainer" class="app-layout" style="display: none;">
+    <!-- Cột trái: Mục lục Cảnh & Mục lục Nhân vật -->
+    <aside class="sidebar" id="costumeSidebar">
+      <div class="sidebar-mobile-header">
+        <span>Mục Lục Phục Trang</span>
+        <button class="sidebar-close-btn" onclick="closeMobileSidebar()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="side-card" id="costumeSceneSideCard">
+        <div class="side-card-title collapsible-header" onclick="toggleSideCard(this)">
+          <span>Lọc Theo Cảnh</span>
+          <svg class="collapse-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <ul class="scene-nav-list side-card-body" id="costumeSceneTocList">
+          <li>
+            <a href="#" class="scene-nav-link active" data-scene="all" onclick="selectCostumeScene('all', this); return false;">
+              <span class="scene-badge-num">*</span>
+              <span class="scene-nav-text">Tất cả các cảnh</span>
+              <span class="scene-music-badge" id="tocAllCountBadge">24</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 1" onclick="selectCostumeScene('Cảnh 1', this); return false;">
+              <span class="scene-badge-num">1</span>
+              <span class="scene-nav-text">Ađam - Evà</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 2" onclick="selectCostumeScene('Cảnh 2', this); return false;">
+              <span class="scene-badge-num">2</span>
+              <span class="scene-nav-text">Truyền Tin</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 3" onclick="selectCostumeScene('Cảnh 3', this); return false;">
+              <span class="scene-badge-num">3</span>
+              <span class="scene-nav-text">Gioan Tẩy Giả</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 4" onclick="selectCostumeScene('Cảnh 4', this); return false;">
+              <span class="scene-badge-num">4</span>
+              <span class="scene-nav-text">Kiểm Tra Dân Số</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 5" onclick="selectCostumeScene('Cảnh 5', this); return false;">
+              <span class="scene-badge-num">5</span>
+              <span class="scene-nav-text">Đường Tới Bêlem</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 6" onclick="selectCostumeScene('Cảnh 6', this); return false;">
+              <span class="scene-badge-num">6</span>
+              <span class="scene-nav-text">Quán Trọ</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 7" onclick="selectCostumeScene('Cảnh 7', this); return false;">
+              <span class="scene-badge-num">7</span>
+              <span class="scene-nav-text">Mục Đồng</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 8" onclick="selectCostumeScene('Cảnh 8', this); return false;">
+              <span class="scene-badge-num">8</span>
+              <span class="scene-nav-text">3 Vua</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="scene-nav-link" data-scene="Cảnh 9" onclick="selectCostumeScene('Cảnh 9', this); return false;">
+              <span class="scene-badge-num">9</span>
+              <span class="scene-nav-text">Đón Chúa Hài Đồng</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="side-card">
+        <div class="side-card-title collapsible-header" onclick="toggleSideCard(this)">
+          <span>Mục Lục Nhân Vật</span>
+          <svg class="collapse-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+        <ul class="scene-nav-list costume-char-toc side-card-body" id="costumeCharTocList"></ul>
+      </div>
+    </aside>
+
+    <!-- Cột phải: Nội dung Checklist & Phân trang (Pagination) -->
+    <main class="content-area">
+      <div class="costume-simple-container">
+
+        <!-- Thanh tiêu đề gọn 1 khối -->
+        <div class="costume-simple-header">
+          <div class="costume-simple-title-wrap">
+            <h2>Checklist Phục Trang &amp; Đạo Cụ</h2>
+            <p class="costume-simple-summary">
+              Tổng: <strong id="statTotalChars">24</strong> nhân vật &bull;
+              Đã có trong kho: <strong id="statCheckedCount">0</strong>/<strong id="statTotalItemsCount">0</strong> món (<strong id="statOverallPercent">0%</strong>)
+            </p>
+          </div>
+          <div class="costume-simple-top-btns">
+            <button class="costume-btn primary" onclick="openAddCharacterModal()">+ Thêm nhân vật</button>
+            <button class="costume-btn desktop-only-btn" onclick="switchMainTab('script')">← Xem kịch bản</button>
+          </div>
+        </div>
+
+        <!-- Thanh tiến độ mảnh -->
+        <div class="costume-thin-progress">
+          <div class="costume-thin-progress-fill" id="statOverallBar" style="width: 0%;"></div>
+        </div>
+
+        <!-- Thanh tìm kiếm & bộ lọc gọn -->
+        <div class="costume-simple-toolbar">
+          <input type="text" id="costumeSearchInput" class="costume-simple-search"
+            placeholder="Tìm nhân vật hoặc món đồ (VD: Ađam, lá cây, vương miện)..."
+            oninput="onCostumeFilterChange()">
+
+          <div class="costume-status-pills">
+            <button class="status-pill active" data-status="all" onclick="setCostumeStatusFilter('all', this)">Tất cả</button>
+            <button class="status-pill" data-status="missing" onclick="setCostumeStatusFilter('missing', this)">Chưa đủ</button>
+            <button class="status-pill" data-status="done" onclick="setCostumeStatusFilter('done', this)">Đã đủ</button>
+          </div>
+        </div>
+
+        <!-- Danh sách nhân vật & phục trang tối giản -->
+        <div id="costumeCharactersGrid" class="costume-simple-list"></div>
+
+        <!-- Thanh Phân Trang (Pagination) -->
+        <div id="costumePaginationBar" class="costume-pagination-bar"></div>
+
+      </div>
+    </main>
+  </section>
+
+  <!-- Modal Thêm / Sửa Thông Tin Nhân Vật -->
+  <div class="music-modal-backdrop" id="characterFormModal" onclick="if(event.target === this) closeCharacterModal()">
+    <div class="music-modal-card" style="max-width: 520px;">
+      <div class="music-modal-header">
+        <div class="music-modal-title" id="characterModalTitle">Thêm Nhân Vật Mới</div>
+        <button class="music-modal-close" onclick="closeCharacterModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="music-modal-body">
+        <input type="hidden" id="charFormId">
+        <div class="form-field">
+          <label>Tên nhân vật / Vai diễn *</label>
+          <input type="text" id="charFormName" placeholder="VD: Ađam, Vua 1, Tốp Thiên Thần...">
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label>Cảnh xuất hiện</label>
+            <input type="text" id="charFormScene" placeholder="VD: Cảnh 1, Cảnh 8 - 9...">
+          </div>
+          <div class="form-field">
+            <label>Số lượng người diễn</label>
+            <input type="number" id="charFormCount" min="1" value="1">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Tên diễn viên phụ trách (Nếu đã phân vai)</label>
+          <input type="text" id="charFormActor" placeholder="VD: Hoàng Vũ, Gia Bảo, Thiếu nhi lớp Thêm Sức...">
+        </div>
+        <div class="form-field">
+          <label>Ghi chú phục trang của nhân vật</label>
+          <input type="text" id="charFormNote" placeholder="VD: Thay đồ nhanh trong cánh gà...">
+        </div>
+      </div>
+      <div class="music-modal-footer" style="justify-content: flex-end;">
+        <button class="tool-btn" onclick="closeCharacterModal()">Hủy</button>
+        <button class="costume-btn primary" onclick="saveCharacterFromModal()">Lưu Nhân Vật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="appToast" class="music-toast"></div>
 
   <!-- Music Download Modal -->
   <div class="music-modal-backdrop" id="musicDownloadModal" onclick="if(event.target === this) closeDownloadModal()">
     <div class="music-modal-card">
       <div class="music-modal-header">
-        <div class="music-modal-title">
-          <span>📥</span> Tải Nhạc Canh Thức 2026
-        </div>
+        <div class="music-modal-title">Tải Nhạc Canh Thức 2026 (Trọn bộ thư mục nhac/)</div>
         <button class="music-modal-close" onclick="closeDownloadModal()" aria-label="Đóng">✕</button>
       </div>
       <div class="music-modal-body">
-        <!-- Bài 1 -->
         <div class="music-item-card">
           <div class="music-item-info">
-            <span class="music-item-name">1. Địa Cầu Hoan Ca</span>
+            <span class="music-item-name">1. Thiên Chúa Sáng Tạo</span>
             <div class="music-item-sub">
-              <span class="music-item-badge">Cảnh 1</span>
-              <span>Sơn Túi Đỏ &bull; MP3 (12.9 MB)</span>
+              <span class="music-item-badge">Cảnh 1.1</span>
+              <span>Nhạc nền mở đầu &bull; MP3 (2.7 MB)</span>
             </div>
           </div>
-          <a href="%C4%90%E1%BB%8Ba%20c%E1%BA%A7u%20hoan%20ca%20-%20S%C6%A1n%20t%C3%BAi%20%C4%91%E1%BB%8F.mp3" download="Dia_cau_hoan_ca_Son_tui_do.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">
-            <span>⬇️</span> Tải về
-          </a>
+          <a href="nhac/1_Thi%C3%AAn%20Ch%C3%BAa%20s%C3%A1ng%20t%E1%BA%A1o.mp3" download="1_Thien_Chua_sang_tao.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
         </div>
 
-        <!-- Bài 2 -->
         <div class="music-item-card">
           <div class="music-item-info">
-            <span class="music-item-name">2. Truyền Tin</span>
+            <span class="music-item-name">2. Ađam &amp; Evà Múa: Địa Cầu Hoan Ca (Đã cắt)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 1.2</span>
+              <span>Nhạc múa &bull; MP3 (1.2 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/2_A%C4%91am%20Eva%20m%C3%BAa%20_%20%C4%90%E1%BB%8Ba%20c%E1%BA%A7u%20hoan%20ca%20(%C4%91%C3%A3%20c%E1%BA%AFt).mp3" download="2_Adam_Eva_mua_Dia_cau_hoan_ca.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">3. Cám Dỗ (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 1.3</span>
+              <span>Rắn cám dỗ Evà &bull; MP3 (7.6 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/3_C%C3%A1m%20d%E1%BB%97-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="3_Cam_do_nhac_nen.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">4. Thiên Chúa Phán Với Ađam, Evà &amp; Con Rắn</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 1.4</span>
+              <span>Nhạc nền xét xử &bull; MP3 (2.7 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/4_Thi%C3%AAn%20Ch%C3%BAa%20ph%C3%A1n%20v%E1%BB%9Bi%20Adam%20Eva%20v%C3%A0%20con%20r%E1%BA%AFn-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="4_Thien_Chua_phan_voi_Adam_Eva_va_con_ran.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">5. Truyền Tin</span>
             <div class="music-item-sub">
               <span class="music-item-badge">Cảnh 2</span>
-              <span>Sứ Thần &amp; Maria &bull; MP3 (2.9 MB)</span>
+              <span>Sứ Thần &amp; Đức Maria &bull; MP3 (2.6 MB)</span>
             </div>
           </div>
-          <a href="Truy%E1%BB%81n_Tin.mp3" download="Truyen_Tin.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">
-            <span>⬇️</span> Tải về
-          </a>
+          <a href="nhac/5_Truy%E1%BB%81n%20Tin.mp3" download="5_Truyen_Tin.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
         </div>
 
-        <!-- Bài 3 -->
         <div class="music-item-card">
           <div class="music-item-info">
-            <span class="music-item-name">3. Magnificat (Linh Hồn Tôi)</span>
+            <span class="music-item-name">6. Maria Đi Thăm Bà Elisabét (Nhạc nền)</span>
             <div class="music-item-sub">
-              <span class="music-item-badge">Cảnh 3</span>
-              <span>Mẹ Maria &amp; Elizabeth &bull; MP3 (4.9 MB)</span>
+              <span class="music-item-badge">Cảnh 3.1</span>
+              <span>Thăm viếng &bull; MP3 (4.3 MB)</span>
             </div>
           </div>
-          <a href="Magnificat3.mp3" download="Magnificat.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">
-            <span>⬇️</span> Tải về
-          </a>
+          <a href="nhac/6_Maria%20%C4%91i%20th%C4%83m%20b%C3%A0%20Elisabet-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="6_Maria_di_tham_ba_Elisabet.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
         </div>
 
-        <!-- Bài 4 -->
         <div class="music-item-card">
           <div class="music-item-info">
-            <span class="music-item-name">4. Emmanuel</span>
+            <span class="music-item-name">7. Magnificat</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 3.2</span>
+              <span>Maria, Elisabét &amp; mục đồng múa &bull; MP3 (4.7 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/Magnificat.mp3" download="7_Magnificat.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">8. Đặt Tên Gioan Tẩy Giả (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 3.3</span>
+              <span>Ông Da-ca-ri-a viết bảng &bull; MP3 (4.3 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/8_%C4%90%E1%BA%B7t%20t%C3%AAn%20Gioan%20T%E1%BA%A9y%20Gi%E1%BA%A3-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="8_Dat_ten_Gioan_Tay_Gia.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">9. Lính Thông Báo Kiểm Tra Dân Số (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 4</span>
+              <span>Lính 1 &amp; Lính 2 &bull; MP3 (4.3 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/9_L%C3%ADnh%20th%C3%B4ng%20b%C3%A1o%20Ki%E1%BB%83m%20tra%20d%C3%A2n%20s%E1%BB%91-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="9_Linh_thong_bao_Kiem_tra_dan_so.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">10. Emmanuel</span>
             <div class="music-item-sub">
               <span class="music-item-badge">Cảnh 5</span>
-              <span>Đường tới Bêlem &bull; MP3 (4.3 MB)</span>
+              <span>Đường tới Bêlem &bull; MP3 (4.1 MB)</span>
             </div>
           </div>
-          <a href="Emmanuel.mp3" download="Emmanuel.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">
-            <span>⬇️</span> Tải về
-          </a>
+          <a href="nhac/Emmanuel.mp3" download="10_Emmanuel.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">11. Quán Trọ (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 6</span>
+              <span>Vợ chồng chủ quán &bull; MP3 (3.2 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/11_Qu%C3%A1n%20Tr%E1%BB%8D-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="11_Quan_Tro_nhac_nen.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">12. Mục Đồng (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 7</span>
+              <span>Chăn chiên &amp; Thiên thần báo tin &bull; MP3 (4.1 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/12_M%E1%BB%A5c%20%C4%91%E1%BB%93ng-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="12_Muc_dong_nhac_nen.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
+        </div>
+
+        <div class="music-item-card">
+          <div class="music-item-info">
+            <span class="music-item-name">13. Ba Vua (Nhạc nền)</span>
+            <div class="music-item-sub">
+              <span class="music-item-badge">Cảnh 8 - 9</span>
+              <span>Theo ánh sao lạ tìm Vua Bình An &bull; MP3 (3.9 MB)</span>
+            </div>
+          </div>
+          <a href="nhac/13_Ba%20vua-nh%E1%BA%A1c-n%E1%BB%81n.mp3" download="13_Ba_vua_nhac_nen.mp3" class="music-item-btn" onclick="return handleDownloadClick(event, this)">Tải về</a>
         </div>
       </div>
       <div class="music-modal-footer">
-        <span class="music-footer-tip">💡 Tải về để tập dượt và phát nhạc offline không cần mạng.</span>
-        <a href="nhac-canh-thuc-2026.zip" download="nhac-canh-thuc-2026.zip" class="music-download-all-btn" onclick="return handleDownloadClick(event, this)">
-          <span>📦</span> Tải trọn bộ 4 bài (ZIP &bull; 25 MB)
-        </a>
+        <span class="music-footer-tip">Tất cả các file nhạc đã được chuyển sang chuẩn MP3 gọn nhẹ trong thư mục nhac/.</span>
       </div>
     </div>
   </div>
 
-  <script src="script.js?v=20261111_04"></script>
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="script.js?v=20261201_04"></script>
 </body>
 
 </html>

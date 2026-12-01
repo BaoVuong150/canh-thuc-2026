@@ -1,0 +1,15 @@
+# Ignore heavy raw audio/video sources (web uses converted .mp3 files)
+nhac/*.wav
+nhac/*.wma
+nhac/*.mp4
+nhac/1_Thiên Chúa phạt-adam-eva-nhạc-nền.mp3
+nhac/Truyền_Tin.mp3
+
+# Ignore local raw/draft image folders & unused drafts
+image/
+bg-canh-1.jpg
+canh-1-adam-eva.jpg
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
