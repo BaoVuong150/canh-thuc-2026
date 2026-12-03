@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261201_11">
+  <link rel="stylesheet" href="style.css?v=20261204_02">
 </head>
 
 <body data-theme="light">
@@ -2881,10 +2881,43 @@
     </div>
   </div>
 
+  <!-- Floating Bottom Mini-Player (Hiện khi nhạc đang phát và cuộn qua khung nhạc) -->
+  <div id="floatingMiniPlayer" class="mini-player" aria-hidden="true">
+    <div class="mini-player-progress" id="miniPlayerProgressBar" title="Nhấn để tua">
+      <div class="mini-player-progress-fill" id="miniPlayerProgressFill"></div>
+    </div>
+    <div class="mini-player-body">
+      <button type="button" class="mini-player-info" id="miniPlayerJumpBtn" title="Cuộn về trình phát nhạc">
+        <span class="mini-player-disc" id="miniPlayerDisc">
+          <img src="bg-giang-sinh.jpg" alt="Đang phát">
+        </span>
+        <span class="mini-player-meta">
+          <span class="mini-player-title" id="miniPlayerTitle">Đang phát nhạc</span>
+          <span class="mini-player-sub" id="miniPlayerTime">00:00 / 00:00</span>
+        </span>
+      </button>
+      <div class="mini-player-actions">
+        <button type="button" class="mini-player-btn-speed" id="miniPlayerSpeedBtn" aria-label="Đổi tốc độ phát" title="Đổi tốc độ phát (0.75x - 1.5x)">1.0x</button>
+        <button type="button" class="mini-player-btn-play" id="miniPlayerPlayBtn" aria-label="Phát hoặc tạm dừng" title="Phát / Tạm dừng">
+          <svg id="miniPlayerPlaySvg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+        </button>
+        <button type="button" class="mini-player-btn-close" id="miniPlayerStopBtn" aria-label="Dừng nhạc và đóng" title="Dừng nhạc">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="script.js?v=20261201_04"></script>
+  <script src="script.js?v=20261204_02"></script>
 </body>
 
 </html>

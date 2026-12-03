@@ -513,6 +513,262 @@ document.querySelectorAll('.audio-scene-player').forEach((card) => {
 });
 
 // ==============================================
+// FLOATING BOTTOM MINI-PLAYER (CHO DIỆN THOẠI & MÁY TÍNH)
+// ==============================================
+(function initFloatingMiniPlayer() {
+  const bar = document.getElementById('floatingMiniPlayer');
+  if (!bar) return;
+
+  const titleEl = document.getElementById('miniPlayerTitle');
+  const timeEl = document.getElementById('miniPlayerTime');
+  const discEl = document.getElementById('miniPlayerDisc');
+  const playBtn = document.getElementById('miniPlayerPlayBtn');
+  const playSvg = document.getElementById('miniPlayerPlaySvg');
+  const speedBtn = document.getElementById('miniPlayerSpeedBtn');
+  const stopBtn = document.getElementById('miniPlayerStopBtn');
+  const jumpBtn = document.getElementById('miniPlayerJumpBtn');
+  const progressBar = document.getElementById('miniPlayerProgressBar');
+  const progressFill = document.getElementById('miniPlayerProgressFill');
+
+  const miniSpeeds = [0.75, 1.0, 1.25, 1.5];
+  let activeAudio = null;
+  let activeCard = null;
+  let pausedFromMini = false;
+
+  const formatSpeed = (rate) => {
+    const r = Number(rate) || 1;
+    return (Number.isInteger(r) ? r.toFixed(1) : String(r)) + 'x';
+  };
+
+  const syncMiniSpeed = () => {
+    if (!speedBtn || !activeAudio) return;
+    const rate = activeAudio.playbackRate || 1;
+    const label = formatSpeed(rate);
+    speedBtn.textContent = label;
+    speedBtn.classList.toggle('speed-modified', Math.abs(rate - 1) > 0.01);
+    if (activeCard) {
+      const cardSpeedVal = activeCard.querySelector('[data-role="speedVal"], #speedVal');
+      if (cardSpeedVal) cardSpeedVal.textContent = label;
+    }
+  };
+
+  const fmtTime = (s) => {
+    if (isNaN(s) || s < 0) return '00:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  };
+
+  const setPlayIcon = (isPlaying) => {
+    if (!playSvg) return;
+    if (isPlaying) {
+      playSvg.innerHTML = '<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>';
+    } else {
+      playSvg.innerHTML = '<polygon points="7,4 20,12 7,20"></polygon>';
+    }
+    if (discEl) discEl.classList.toggle('spinning', isPlaying);
+  };
+
+  const isCardOffscreen = (card) => {
+    if (!card) return true;
+    const rect = card.getBoundingClientRect();
+    // Nếu đang ở tab Phục trang (rect.width === 0) hoặc thẻ nhạc đã trôi khỏi khung nhìn
+    if (rect.width === 0 && rect.height === 0) return true;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    return rect.bottom < 70 || rect.top > vh - 40;
+  };
+
+  const syncMiniProgress = () => {
+    if (!activeAudio) return;
+    const cur = activeAudio.currentTime || 0;
+    const dur = activeAudio.duration || 0;
+    const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+    if (progressFill) progressFill.style.width = pct + '%';
+    if (timeEl) {
+      const statusText = activeAudio.paused ? 'Tạm dừng' : 'Đang phát';
+      timeEl.textContent = fmtTime(cur) + ' / ' + (dur > 0 ? fmtTime(dur) : '--:--') + ' • ' + statusText;
+    }
+  };
+
+  const updateVisibility = () => {
+    if (!activeAudio || !activeCard) {
+      bar.classList.remove('visible');
+      bar.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    const offscreen = isCardOffscreen(activeCard);
+    if (!offscreen) {
+      // Người dùng đã cuộn lại thấy khung nhạc chính -> ẩn mini-player để đỡ trùng
+      pausedFromMini = false;
+    }
+    const shouldShow = offscreen && (!activeAudio.paused || pausedFromMini);
+    bar.classList.toggle('visible', shouldShow);
+    bar.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+    if (shouldShow) {
+      setPlayIcon(!activeAudio.paused);
+      syncMiniProgress();
+    }
+  };
+
+  const updateMediaSession = (title) => {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: 'Canh Thức Giáng Sinh 2026',
+        album: 'Giáo xứ Tân Hưng • Hạt Xóm Mới',
+        artwork: [{ src: 'bg-giang-sinh.jpg', sizes: '512x512', type: 'image/jpeg' }]
+      });
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (activeAudio) activeAudio.play().catch(() => {});
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (activeAudio) activeAudio.pause();
+      });
+      navigator.mediaSession.setActionHandler('stop', () => {
+        stopActiveAudio();
+      });
+    } catch (e) {}
+  };
+
+  const stopActiveAudio = () => {
+    if (!activeAudio) return;
+    const card = activeCard;
+    const audio = activeAudio;
+    pausedFromMini = false;
+    audio.pause();
+    audio.currentTime = 0;
+
+    // Reset hiển thị thanh tiến trình trên khung nhạc chính
+    if (card) {
+      const fill = card.querySelector('[data-role="fill"], #progressBarFill');
+      const thumb = card.querySelector('[data-role="thumb"], #progressThumb');
+      const cur = card.querySelector('[data-role="current"], #audioCurrentTime');
+      if (fill) fill.style.width = '0%';
+      if (thumb) thumb.style.left = '0%';
+      if (cur) cur.textContent = '00:00';
+    }
+
+    activeAudio = null;
+    activeCard = null;
+    if (progressFill) progressFill.style.width = '0%';
+    updateVisibility();
+  };
+
+  // Gắn sự kiện cho toàn bộ 13 trình phát nhạc trên trang
+  document.querySelectorAll('.audio-scene-player').forEach((card) => {
+    const audio = card.querySelector('audio');
+    if (!audio) return;
+
+    audio.addEventListener('play', () => {
+      activeAudio = audio;
+      activeCard = card;
+      pausedFromMini = false;
+      const trackHeading = card.querySelector('.track-title');
+      const trackTitle = trackHeading ? trackHeading.textContent.trim() : 'Đang phát nhạc';
+      if (titleEl) titleEl.textContent = trackTitle;
+      setPlayIcon(true);
+      syncMiniProgress();
+      syncMiniSpeed();
+      updateVisibility();
+      updateMediaSession(trackTitle);
+    });
+
+    audio.addEventListener('pause', () => {
+      if (activeAudio === audio) {
+        setPlayIcon(false);
+        syncMiniProgress();
+        updateVisibility();
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      if (activeAudio === audio && !audio.loop) {
+        pausedFromMini = false;
+        activeAudio = null;
+        activeCard = null;
+        if (progressFill) progressFill.style.width = '0%';
+        updateVisibility();
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (activeAudio === audio) syncMiniProgress();
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (activeAudio === audio) syncMiniProgress();
+    });
+
+    audio.addEventListener('ratechange', () => {
+      if (activeAudio === audio) syncMiniSpeed();
+    });
+  });
+
+  if (speedBtn) {
+    speedBtn.addEventListener('click', () => {
+      if (!activeAudio) return;
+      const curRate = activeAudio.playbackRate || 1;
+      let idx = miniSpeeds.findIndex((s) => Math.abs(s - curRate) < 0.05);
+      idx = (idx + 1) % miniSpeeds.length;
+      activeAudio.playbackRate = miniSpeeds[idx];
+      syncMiniSpeed();
+    });
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      if (!activeAudio) return;
+      if (activeAudio.paused) {
+        pausedFromMini = false;
+        activeAudio.play().catch((e) => console.log('Audio playback error:', e));
+      } else {
+        pausedFromMini = true;
+        activeAudio.pause();
+      }
+    });
+  }
+
+  if (stopBtn) {
+    stopBtn.addEventListener('click', stopActiveAudio);
+  }
+
+  if (jumpBtn) {
+    jumpBtn.addEventListener('click', () => {
+      if (!activeCard) return;
+      if (typeof currentMainTab !== 'undefined' && currentMainTab !== 'script' && typeof switchMainTab === 'function') {
+        switchMainTab('script');
+      }
+      setTimeout(() => {
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    });
+  }
+
+  if (progressBar) {
+    progressBar.addEventListener('click', (e) => {
+      if (!activeAudio || !activeAudio.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      activeAudio.currentTime = ratio * activeAudio.duration;
+      syncMiniProgress();
+    });
+  }
+
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+  window.addEventListener('resize', updateVisibility, { passive: true });
+  // Theo dõi khi chuyển giữa tab Kịch bản và tab Phục trang
+  const originalSwitchMainTab = window.switchMainTab;
+  if (typeof originalSwitchMainTab === 'function') {
+    window.switchMainTab = function (...args) {
+      const res = originalSwitchMainTab.apply(this, args);
+      setTimeout(updateVisibility, 50);
+      return res;
+    };
+  }
+})();
+
+// ==============================================
 // MUSIC DOWNLOAD LOGIC
 // ==============================================
 function openDownloadModal() {
