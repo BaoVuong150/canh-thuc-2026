@@ -2,8 +2,9 @@
 nhac/*.wav
 nhac/*.wma
 nhac/*.mp4
-nhac/1_Thiên Chúa phạt-adam-eva-nhạc-nền.mp3
-nhac/Truyền_Tin.mp3
+
+# Raw source music folder (web uses converted .mp3 files in nhac/)
+kho-nhac-canh-thuc/
 
 # Ignore local raw/draft image folders & unused drafts
 image/
